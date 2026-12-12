@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pickUpdate } from '../lib/select.js'
+import { compareGameVersions, pickBest, pickUpdate } from '../lib/select.js'
 
 const version = (id, type, day) => ({ id, version_type: type, date_published: `2026-10-${String(day).padStart(2, '0')}T00:00:00Z` })
 
@@ -25,4 +25,17 @@ test('beta installed: takes newest beta when no release, never alpha', () => {
 test('never downgrades', () => {
   const installed = version('a', 'release', 10)
   assert.equal(pickUpdate(installed, [version('b', 'release', 2)]), undefined)
+})
+
+test('pickBest ignores publish order relative to the installed version', () => {
+  const installed = version('a', 'release', 10)
+  assert.equal(pickBest(installed, [version('b', 'release', 2), version('c', 'release', 4), version('d', 'beta', 9)])?.id, 'c')
+  assert.equal(pickBest(installed, [version('d', 'beta', 9)]), undefined)
+  assert.equal(pickBest(installed, [installed])?.id, 'a')
+})
+
+test('compareGameVersions orders by numeric parts', () => {
+  const sorted = ['26.4', '1.21.10', '26.3.1', '1.21.8', '26.3'].sort(compareGameVersions)
+  assert.deepEqual(sorted, ['1.21.8', '1.21.10', '26.3', '26.3.1', '26.4'])
+  assert.equal(compareGameVersions('26.4', '26.4.0'), 0)
 })

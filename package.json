@@ -1,6 +1,6 @@
 {
   "name": "@robireton/minecraft",
-  "description": "Keep Fabric mods, resource packs, shader packs and data packs up to date from Modrinth",
+  "description": "Keep Minecraft Fabric mods, packs and the Fabric installer up to date, and check whether an instance can move to a newer Minecraft",
   "type": "module",
   "private": true,
   "version": "1.0.0",
@@ -8,7 +8,9 @@
     "update": "node mod-update.js",
     "check": "node mod-update.js --dry-run",
     "lint": "eslint .",
-    "test": "node --test"
+    "test": "node --test",
+    "upgrade-check": "node upgrade.js",
+    "upgrade": "node upgrade.js --create"
   },
   "engines": {
     "node": ">=22"
